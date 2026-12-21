@@ -414,7 +414,7 @@ const QuestionSection: React.FC<QuestionSectionProps> = ({
     const stripLabel = (text: string): string => {
         if (!text) return "";
         let cleaned = text.trim();
-        const labelRegex = /^(\*?[A-Za-z0-9][\.\)\/\-:\s]\s*)/g;
+        const labelRegex = /^(?:\*?[A-D][.)/:]\s+|\*?[A-D]\.(?=\$)|\*?[a-d][.)/:]\s+|\*?[1-9][.)]\s+)/;
         while (labelRegex.test(cleaned)) {
             cleaned = cleaned.replace(labelRegex, "").trim();
         }

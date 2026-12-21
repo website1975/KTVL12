@@ -898,8 +898,22 @@ export default function QuestionReviewBoard({
       if (file.name.endsWith('.json')) {
         const text = await file.text();
         const parsed = safeJsonParse(text, []);
+        const normBr = (s?: string) => typeof s === 'string'
+          ? s.replace(/<br\s*\/?>\r?\n/gi, '\n').replace(/\r?\n<br\s*\/?>/gi, '\n').replace(/<br\s*\/?>/gi, '\n')
+          : s;
+        const normalizeQs = (arr: any[]) => arr.map((item: any) => ({
+          ...item,
+          context: item.context ? normBr(item.context) : item.context,
+          text: normBr(item.text || ''),
+          solution: item.solution ? normBr(item.solution) : item.solution,
+          options: Array.isArray(item.options) ? item.options.map((o: any) => typeof o === 'string' ? normBr(o) : o) : item.options,
+          correctAnswer: typeof item.correctAnswer === 'string' ? normBr(item.correctAnswer) : item.correctAnswer,
+          subQuestions: Array.isArray(item.subQuestions)
+            ? item.subQuestions.map((sq: any) => ({ ...sq, text: normBr(sq.text || '') }))
+            : item.subQuestions,
+        }));
         if (Array.isArray(parsed) && parsed.length > 0) {
-          setQuestions(parsed);
+          setQuestions(normalizeQs(parsed));
           setTitleName(file.name.replace('.json', ''));
           setSourceType('file');
           setCurrentIdx(0);
@@ -907,7 +921,7 @@ export default function QuestionReviewBoard({
           setShowSolution(false);
           setAiExplanation(null);
         } else if (parsed?.questions && Array.isArray(parsed.questions)) {
-          setQuestions(parsed.questions);
+          setQuestions(normalizeQs(parsed.questions));
           setTitleName(parsed.title || file.name.replace('.json', ''));
           setSourceType('file');
           setCurrentIdx(0);
